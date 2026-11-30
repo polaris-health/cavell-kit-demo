@@ -1,7 +1,7 @@
 /**
  * Registers the CareConnect GP Companion's frontend tools as mocks (`?mock_careconnect=1`) plus the two
  * cards that need UI: the `gatherLetterInfo` recipient/template picker (human-in-the-loop, like the real
- * one it waits for Continue/Cancel) and a preview of the HTML `openSendLetterPopup` received. See mockCareConnect.ts.
+ * one it waits for Continue/Cancel) and a preview of the HTML `prepareLetter` received. See mockCareConnect.ts.
  */
 import { useState } from 'react'
 
@@ -171,6 +171,53 @@ const LetterPreviewCard = (props: LetterPreviewProps) => {
 	)
 }
 
+interface NotePreviewProps {
+	args?: { content?: string; subject?: string; icd10Codes?: string }
+	status: unknown
+	result?: unknown
+}
+
+/** The patient note card: the letter body plus, for testing the ICD-10 path without a console, the codes
+ *  the agent sent and the leaflets the mock attached or rejected (read from the tool result). */
+const NotePreviewCard = (props: NotePreviewProps) => {
+	const { args, result } = props
+	const content = args?.content ?? ''
+	let attached: { icd10Code: string; title: string }[] = []
+	let rejected: { icd10Code: string; title: string | null; reason: string }[] = []
+	try {
+		const parsed: unknown = typeof result === 'string' ? JSON.parse(result) : result
+		if (parsed && typeof parsed === 'object') {
+			attached = (parsed as { attached?: typeof attached }).attached ?? []
+			rejected = (parsed as { rejected?: typeof rejected }).rejected ?? []
+		}
+	} catch {
+		// Not a JSON result (an error string): nothing to show beyond the body.
+	}
+
+	return (
+		<ToolCardShell
+			icon="file-lines"
+			title="Patient note opened in the editor"
+			headerEnd={<span className="kd-cc-badge">CareConnect mock</span>}
+			ariaLabel="patient note editor (mock)"
+		>
+			<div className="kd-cc-meta">Subject: {args?.subject || '(editor default)'}</div>
+			<div className="kd-cc-meta">ICD-10 codes sent: {args?.icd10Codes || '(none)'}</div>
+			<div className="kd-cc-meta">
+				Leaflets attached:{' '}
+				{attached.length > 0 ? attached.map((a) => `${a.title} (${a.icd10Code})`).join('; ') : '(none)'}
+			</div>
+			{rejected.length > 0 ? (
+				<div className="kd-cc-warn">
+					Rejected: {rejected.map((r) => `${r.icd10Code}: ${r.reason}`).join('; ')}
+				</div>
+			) : null}
+			{/* The HTML is our own agent's output rendered in a demo page, not third-party content. */}
+			<div className="kd-cc-letter" dangerouslySetInnerHTML={{ __html: content }} />
+		</ToolCardShell>
+	)
+}
+
 const useCareConnectTools = () => {
 	const available = params.mockCareConnect
 
@@ -217,7 +264,7 @@ const useCareConnectTools = () => {
 	})
 
 	useFrontendTool({
-		name: 'createPrefilledAbsenceCertificate',
+		name: 'prepareAbsenceCertificate',
 		description: withExamples(
 			'Request the absence certificate screen, prefilled. All parameters optional; dates yyyy-MM-dd; ' +
 				'periodType FIRST/EXTENSION/RELAPSE; dayPart BEFORE_NOON/AFTERNOON/ENTIRE_DAY; reason ACCIDENT/ILLNESS/' +
@@ -254,11 +301,11 @@ const useCareConnectTools = () => {
 			inhibitions: optionalString,
 		}),
 		available,
-		handler: async (args) => mockCareConnect.createPrefilledAbsenceCertificate(args),
+		handler: async (args) => mockCareConnect.prepareAbsenceCertificate(args),
 	})
 
 	useFrontendTool({
-		name: 'openEform',
+		name: 'prepareEForm',
 		description: withExamples(
 			'Request a specific eForm to open. eformName is the exact id of an EFORM entry returned by ' +
 				'search_document_templates.',
@@ -267,27 +314,26 @@ const useCareConnectTools = () => {
 		),
 		parameters: z.object({ eformName: z.string() }),
 		available,
-		handler: async ({ eformName }) => mockCareConnect.openEform(eformName),
+		handler: async ({ eformName }) => mockCareConnect.prepareEForm(eformName),
 	})
 
 	useFrontendTool({
-		name: 'discoverEFormFields',
+		name: 'readEFormFields',
 		description: withExamples(
 			'List the fields of the eForm currently open on screen: key, label, kind, required, writable, filled, ' +
 				'value, options. Call before fillEFormFields; keys are only valid until the next call.',
 			{},
-			'{"formTitle": "Aanvraag kinesitherapie", "frameCount": 2, "fieldCount": 4, "truncated": false, "fields": ' +
+			// Two fields, not the mock's four: the backend caps a client tool's description at
+			// 1024 characters (agui/hitl.MAX_CLIENT_TOOL_DESCRIPTION_CHARS).
+			'{"formTitle": "Aanvraag kinesitherapie", "frameCount": 2, "fieldCount": 2, "truncated": false, "fields": ' +
 				'[{"key": "0:patientName", "label": "Naam patiënt", "kind": "text", "required": true, "writable": false, ' +
-				'"filled": true, "value": null, "options": []}, {"key": "1:diagnosis", "label": "Diagnose", "kind": ' +
-				'"textarea", "required": true, "writable": true, "filled": false, "value": "", "options": []}, {"key": ' +
-				'"1:sessions", "label": "Aantal sessies", "kind": "select", "required": false, "writable": true, "filled": ' +
-				'false, "value": "", "options": ["|-- kies --", "9|9 sessies", "18|18 sessies"]}, {"key": "1:urgent", ' +
-				'"label": "Dringend", "kind": "checkbox", "required": false, "writable": true, "filled": false, "value": ' +
-				'"on", "options": []}]}, or {"status": "no_eform_open", "note": "Ask the doctor to open the eForm first."}',
+				'"filled": true, "value": null, "options": []}, {"key": "1:sessions", "label": "Aantal sessies", "kind": ' +
+				'"select", "required": false, "writable": true, "filled": false, "value": "", "options": ' +
+				'["|-- kies --", "9|9 sessies"]}]}, or {"status": "no_eform_open", "note": "Ask the doctor to open the eForm first."}',
 		),
 		parameters: z.object({}),
 		available,
-		handler: async () => mockCareConnect.discoverEFormFields(),
+		handler: async () => mockCareConnect.readEFormFields(),
 	})
 
 	useFrontendTool({
@@ -300,7 +346,7 @@ const useCareConnectTools = () => {
 				fields: '[{"key": "1:diagnosis", "value": "Lage rugpijn"}, {"key": "1:sessions", "value": "18"}, {"key": "1:urgent", "checked": true}]',
 			},
 			'{"filled": ["1:diagnosis", "1:sessions", "1:urgent"], "skipped": [{"key": "1:doesNotExist", "reason": ' +
-				'"unknown field key — call discoverEFormFields again"}], "after": {"formTitle": "...", "frameCount": 2, ' +
+				'"unknown field key — call readEFormFields again"}], "after": {"formTitle": "...", "frameCount": 2, ' +
 				'"fieldCount": 4, "truncated": false, "fields": []}, "limitReached": false}',
 		),
 		parameters: z.object({ fields: z.string() }),
@@ -308,25 +354,12 @@ const useCareConnectTools = () => {
 		handler: async ({ fields }) => mockCareConnect.fillEFormFields(fields),
 	})
 
-	useFrontendTool({
-		name: 'getPatientGuidelines',
-		description: withExamples(
-			'Links to the patient guideline leaflets for an ICD10 diagnosis code, such as the icd10Code of a coded ' +
-				'evaluation line from getContactContext. Links only, never the leaflet content.',
-			{ icd10Code: 'J20.9', language: 'NL' },
-			'{"guidelines": [{"title": "Acute bronchitis", "url": "https://..."}], "skippedWithoutUrl": 0}',
-		),
-		parameters: z.object({ icd10Code: z.string(), language: optionalString }),
-		available,
-		handler: async ({ icd10Code }) => mockCareConnect.getPatientGuidelines(icd10Code),
-	})
-
 	useHumanInTheLoop({
 		name: 'gatherLetterInfo',
 		description: withExamples(
 			'Open the recipient/template picker for a letter; the doctor picks there. Returns {status: "ready", ' +
 				'receivers: [...], template?: {id, title}} or {status: "cancelled"}. Pass receivers as a JSON array ' +
-				'string to openSendLetterPopup as recipientJson.',
+				'string to prepareLetter as recipientJson.',
 			{ recipientHint: 'Peeters', templateHint: 'Verwijsbrief cardiologie' },
 			'{"status": "ready", "receivers": [{"id": 4711, "firstName": "Jan", "lastName": "Peeters", ' +
 				'"institutionName": null, "resolvedSpeciality": "Cardiologie", "freeTextSpeciality": null, ' +
@@ -339,7 +372,7 @@ const useCareConnectTools = () => {
 	})
 
 	useFrontendTool({
-		name: 'openSendLetterPopup',
+		name: 'prepareLetter',
 		description: withExamples(
 			'Open the letter editor, prefilled, for the doctor to review and send. recipientJson is the receivers ' +
 				'array from gatherLetterInfo as a JSON string; content is the full letter body as HTML (build it from ' +
@@ -352,8 +385,26 @@ const useCareConnectTools = () => {
 		),
 		parameters: z.object({ recipientJson: optionalString, content: optionalString }),
 		available,
-		handler: async ({ recipientJson }) => mockCareConnect.openSendLetterPopup(orEmpty(recipientJson)),
+		handler: async ({ recipientJson }) => mockCareConnect.prepareLetter(orEmpty(recipientJson)),
 		render: (renderProps: LetterPreviewProps) => <LetterPreviewCard {...renderProps} />,
+	})
+
+	// Contract v1.4 (planned): the post-consultation patient note, Corilus "Use Case 4" / our UC2.
+	useFrontendTool({
+		name: 'preparePostConsultationNote',
+		description: withExamples(
+			'Open a letter to the open patient with the patient guideline leaflets for a list of ICD-10 codes ' +
+				'attached. content is the note body as HTML; subject is plain text; icd10Codes is a JSON array ' +
+				'string of ICD-10 codes (IBUI/ICPC2 find nothing). Calling it again updates the note it opened.',
+			{ content: '<p>Beste Jan,</p><p>...</p>', subject: 'Na uw consultatie', icd10Codes: '["J20.9"]' },
+			'{"status": "requested", "confirmed": false, "note": "...", "attached": [{"icd10Code": "J20.9", ' +
+				'"title": "Acute bronchitis"}], "rejected": [{"icd10Code": "R51", "title": null, "reason": "no_guideline"}]}',
+		),
+		parameters: z.object({ content: optionalString, subject: optionalString, icd10Codes: optionalString }),
+		available,
+		handler: async ({ content, subject, icd10Codes }) =>
+			mockCareConnect.preparePostConsultationNote(orEmpty(content), orEmpty(subject), orEmpty(icd10Codes)),
+		render: (renderProps: NotePreviewProps) => <NotePreviewCard {...renderProps} />,
 	})
 }
 

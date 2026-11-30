@@ -201,7 +201,7 @@ const writableField = (
 	options,
 })
 
-/** Fresh copies per openEform — the fill tools mutate the open form in place. Keyed by real ACC eForm ids
+/** Fresh copies per prepareEForm — the fill tools mutate the open form in place. Keyed by real ACC eForm ids
  *  (what `list_letter_templates` returns); the fields are our stand-in, the real forms come from HealthConnect. */
 const EFORMS: Record<string, (() => MockEform) | undefined> = {
 	'PHYSIO-PRESCRIPTION': () => ({
@@ -286,7 +286,7 @@ export type AbsenceCertificateArgs = Partial<Record<string, string>>
 
 /** Validates what the contract's table says and reports it the contract's way: `rejected` per field,
  *  `validationBlockers` for the pregnancy date rule. */
-export const createPrefilledAbsenceCertificate = (args: AbsenceCertificateArgs): string => {
+export const prepareAbsenceCertificate = (args: AbsenceCertificateArgs): string => {
 	const rejected: string[] = []
 	const accepted: Record<string, string> = {}
 	const given = (name: string): string => (args[name] ?? '').trim()
@@ -357,7 +357,7 @@ export const createPrefilledAbsenceCertificate = (args: AbsenceCertificateArgs):
 	})
 }
 
-export const openEform = (eformName: string): string => {
+export const prepareEForm = (eformName: string): string => {
 	const factory = EFORMS[eformName.trim()]
 	// Unknown id: the real app opens the generic document picker and still answers "requested".
 	screen.eform = factory ? factory() : null
@@ -379,7 +379,7 @@ const snapshot = (form: MockEform) => ({
 
 const NO_EFORM = json({ status: 'no_eform_open', note: 'Ask the doctor to open the eForm first.' })
 
-export const discoverEFormFields = (): string => (screen.eform ? json(snapshot(screen.eform)) : NO_EFORM)
+export const readEFormFields = (): string => (screen.eform ? json(snapshot(screen.eform)) : NO_EFORM)
 
 interface FillEntry {
 	key?: unknown
@@ -453,7 +453,7 @@ export const fillEFormFields = (fieldsJson: string): string => {
 		}
 		const field = form.fields.find((candidate) => candidate.key === entry.key)
 		if (!field) {
-			skipped.push({ key: entry.key, reason: 'unknown field key — call discoverEFormFields again' })
+			skipped.push({ key: entry.key, reason: 'unknown field key — call readEFormFields again' })
 			continue
 		}
 		if (!field.writable) {
@@ -487,7 +487,7 @@ export const gatherLetterInfoResult = (receiver: MockReceiver | null, template: 
 
 export const GATHER_LETTER_INFO_CANCELLED = json({ status: 'cancelled' })
 
-export const openSendLetterPopup = (recipientJson: string): string => {
+export const prepareLetter = (recipientJson: string): string => {
 	const recipientsReadable = parseFillEntries(recipientJson) !== null
 
 	return requested(
@@ -497,20 +497,67 @@ export const openSendLetterPopup = (recipientJson: string): string => {
 	)
 }
 
-/* getPatientGuidelines (feature-gated "Use Case 4: Post-consultation note"): links only, per the contract. The
- * URLs are placeholders — the demo ships publicly and must not pose as a real leaflet source. */
+/* The leaflets preparePostConsultationNote attaches, per ICD-10 code. The URLs are placeholders — the demo
+ * ships publicly and must not pose as a real leaflet source. */
 const LEAFLETS: Record<string, { title: string; url: string }[]> = {
 	I10: [{ title: 'Hoge bloeddruk', url: 'https://example.org/leaflets/hoge-bloeddruk' }],
 	J20: [{ title: 'Acute bronchitis', url: 'https://example.org/leaflets/acute-bronchitis' }],
+	// Two codes on the ACC test patient Tom's problem list, so a real past consultation also attaches one.
+	J44: [{ title: 'COPD', url: 'https://example.org/leaflets/copd' }],
+	M54: [{ title: 'Lage rugpijn', url: 'https://example.org/leaflets/lage-rugpijn' }],
 }
 
-export const getPatientGuidelines = (icd10Code: string): string => {
-	const code = icd10Code.trim().toUpperCase()
-	if (!code) {
-		return json({ guidelines: [], note: 'No ICD10 code given.' })
+/* preparePostConsultationNote (contract v1.4; Corilus "Use Case 4", our UC2): the letter to the
+ * open patient with the leaflets for a list of ICD-10 codes attached. `icd10Codes` is a JSON array string
+ * or a comma-separated list; a code without a leaflet or that is not ICD-10 lands in `rejected`. */
+export const preparePostConsultationNote = (content: string, subject: string, icd10Codes: string): string => {
+	let codes: string[]
+	try {
+		const parsed: unknown = JSON.parse(icd10Codes || '[]')
+		codes = Array.isArray(parsed) ? parsed.map(String) : []
+	} catch {
+		codes = icd10Codes.split(',')
+	}
+	const attached: { icd10Code: string; title: string }[] = []
+	const rejected: { icd10Code: string; title: string | null; reason: string }[] = []
+	const seen = new Set<string>()
+	for (const raw of codes) {
+		const code = raw.trim().toUpperCase()
+		if (!code) {
+			continue
+		}
+
+		if (!/^[A-Z][0-9]{2}(\.[0-9A-Z]{1,4})?$/.test(code)) {
+			rejected.push({ icd10Code: code, title: null, reason: 'not_icd10' })
+			continue
+		}
+		const leaflets = LEAFLETS[code] ?? LEAFLETS[code.split('.')[0]] ?? []
+		if (leaflets.length === 0) {
+			rejected.push({ icd10Code: code, title: null, reason: 'no_guideline' })
+			continue
+		}
+		for (const leaflet of leaflets) {
+			if (seen.has(leaflet.title)) {
+				continue
+			}
+
+			seen.add(leaflet.title)
+			attached.push({ icd10Code: code, title: leaflet.title })
+		}
 	}
 
-	const guidelines = LEAFLETS[code] ?? LEAFLETS[code.split('.')[0]] ?? []
+	// Dev aid: counts only — the codes and leaflet titles are patient diagnosis data; the card shows them.
+	console.info('[mock preparePostConsultationNote]', {
+		codes: codes.length,
+		attached: attached.length,
+		rejected: rejected.length,
+	})
 
-	return json({ guidelines, skippedWithoutUrl: 0 })
+	return json({
+		status: 'requested',
+		confirmed: false,
+		note: `The patient note${subject ? ` "${subject}"` : ''} was requested for the open patient, ${content ? 'with the body' : 'with an empty body'} and ${attached.length} leaflet(s) attached. The doctor reviews and sends it; nothing is sent yet.`,
+		attached,
+		rejected,
+	})
 }
