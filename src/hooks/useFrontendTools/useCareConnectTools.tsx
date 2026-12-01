@@ -172,18 +172,18 @@ const LetterPreviewCard = (props: LetterPreviewProps) => {
 }
 
 interface NotePreviewProps {
-	args?: { content?: string; subject?: string; icd10Codes?: string }
+	args?: { content?: string; subject?: string; guidelineIds?: string }
 	status: unknown
 	result?: unknown
 }
 
-/** The patient note card: the letter body plus, for testing the ICD-10 path without a console, the codes
- *  the agent sent and the leaflets the mock attached or rejected (read from the tool result). */
+/** The patient note card: the letter body plus, for testing the leaflet path without a console, the
+ *  leaflet ids the agent chose and the leaflets the mock attached or rejected (read from the tool result). */
 const NotePreviewCard = (props: NotePreviewProps) => {
 	const { args, result } = props
 	const content = args?.content ?? ''
 	let attached: { icd10Code: string; title: string }[] = []
-	let rejected: { icd10Code: string; title: string | null; reason: string }[] = []
+	let rejected: { id: string; reason: string }[] = []
 	try {
 		const parsed: unknown = typeof result === 'string' ? JSON.parse(result) : result
 		if (parsed && typeof parsed === 'object') {
@@ -202,15 +202,13 @@ const NotePreviewCard = (props: NotePreviewProps) => {
 			ariaLabel="patient note editor (mock)"
 		>
 			<div className="kd-cc-meta">Subject: {args?.subject || '(editor default)'}</div>
-			<div className="kd-cc-meta">ICD-10 codes sent: {args?.icd10Codes || '(none)'}</div>
+			<div className="kd-cc-meta">Leaflet ids sent: {args?.guidelineIds || '(none)'}</div>
 			<div className="kd-cc-meta">
 				Leaflets attached:{' '}
 				{attached.length > 0 ? attached.map((a) => `${a.title} (${a.icd10Code})`).join('; ') : '(none)'}
 			</div>
 			{rejected.length > 0 ? (
-				<div className="kd-cc-warn">
-					Rejected: {rejected.map((r) => `${r.icd10Code}: ${r.reason}`).join('; ')}
-				</div>
+				<div className="kd-cc-warn">Rejected: {rejected.map((r) => `${r.id}: ${r.reason}`).join('; ')}</div>
 			) : null}
 			{/* The HTML is our own agent's output rendered in a demo page, not third-party content. */}
 			<div className="kd-cc-letter" dangerouslySetInnerHTML={{ __html: content }} />
@@ -389,21 +387,42 @@ const useCareConnectTools = () => {
 		render: (renderProps: LetterPreviewProps) => <LetterPreviewCard {...renderProps} />,
 	})
 
-	// Contract v1.4 (planned): the post-consultation patient note, Corilus "Use Case 4" / our UC2.
+	// Contract v1.5: the post-consultation patient note, Corilus "Use Case 4" / our UC2. Its leaflets
+	// are listed first (listPatientGuidelines) and attached by id.
+	useFrontendTool({
+		name: 'listPatientGuidelines',
+		description: withExamples(
+			'List the patient guideline leaflets for a list of ICD-10 codes, grouped per code, each with an id, ' +
+				'title and url. Read-only: nothing is attached. icd10Codes is a JSON array string of ICD-10 codes ' +
+				'(IBUI/ICPC2 find nothing).',
+			{ icd10Codes: '["J20.9"]' },
+			'{"guidelines": [{"icd10Code": "J20.9", "guidelines": [{"id": "J20.9:6f1c0c1e-2b7a-4c1e-9d3f-1a2b3c4d5e6f", ' +
+				'"title": "Acute bronchitis", "url": "https://..."}]}], "rejected": [{"id": null, ' +
+				'"icd10Code": "R51", "title": null, "reason": "no_guideline"}]}',
+		),
+		parameters: z.object({ icd10Codes: optionalString }),
+		available,
+		handler: async ({ icd10Codes }) => mockCareConnect.listPatientGuidelines(orEmpty(icd10Codes)),
+	})
+
 	useFrontendTool({
 		name: 'preparePostConsultationNote',
 		description: withExamples(
-			'Open a letter to the open patient with the patient guideline leaflets for a list of ICD-10 codes ' +
-				'attached. content is the note body as HTML; subject is plain text; icd10Codes is a JSON array ' +
-				'string of ICD-10 codes (IBUI/ICPC2 find nothing). Calling it again updates the note it opened.',
-			{ content: '<p>Beste Jan,</p><p>...</p>', subject: 'Na uw consultatie', icd10Codes: '["J20.9"]' },
-			'{"status": "requested", "confirmed": false, "note": "...", "attached": [{"icd10Code": "J20.9", ' +
-				'"title": "Acute bronchitis"}], "rejected": [{"icd10Code": "R51", "title": null, "reason": "no_guideline"}]}',
+			'Open a letter to the open patient with the chosen patient guideline leaflets attached. content is ' +
+				'the note body as HTML; subject is plain text; guidelineIds is a JSON array string of the ids ' +
+				'listPatientGuidelines returned, an empty string for none. Calling it again updates the note it opened.',
+			{
+				content: '<p>Beste Jan,</p><p>...</p>',
+				subject: 'Na uw consultatie',
+				guidelineIds: '["J20.9:6f1c0c1e-2b7a-4c1e-9d3f-1a2b3c4d5e6f"]',
+			},
+			'{"status": "requested", "confirmed": false, "note": "...", "attached": [{"id": "J20.9:6f1c0c1e-2b7a-4c1e-9d3f-1a2b3c4d5e6f", ' +
+				'"icd10Code": "J20.9", "title": "Acute bronchitis"}], "rejected": []}',
 		),
-		parameters: z.object({ content: optionalString, subject: optionalString, icd10Codes: optionalString }),
+		parameters: z.object({ content: optionalString, subject: optionalString, guidelineIds: optionalString }),
 		available,
-		handler: async ({ content, subject, icd10Codes }) =>
-			mockCareConnect.preparePostConsultationNote(orEmpty(content), orEmpty(subject), orEmpty(icd10Codes)),
+		handler: async ({ content, subject, guidelineIds }) =>
+			mockCareConnect.preparePostConsultationNote(orEmpty(content), orEmpty(subject), orEmpty(guidelineIds)),
 		render: (renderProps: NotePreviewProps) => <NotePreviewCard {...renderProps} />,
 	})
 }

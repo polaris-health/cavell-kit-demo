@@ -497,58 +497,113 @@ export const prepareLetter = (recipientJson: string): string => {
 	)
 }
 
-/* The leaflets preparePostConsultationNote attaches, per ICD-10 code. The URLs are placeholders — the demo
- * ships publicly and must not pose as a real leaflet source. */
-const LEAFLETS: Record<string, { title: string; url: string }[]> = {
-	I10: [{ title: 'Hoge bloeddruk', url: 'https://example.org/leaflets/hoge-bloeddruk' }],
-	J20: [{ title: 'Acute bronchitis', url: 'https://example.org/leaflets/acute-bronchitis' }],
-	// Two codes on the ACC test patient Tom's problem list, so a real past consultation also attaches one.
-	J44: [{ title: 'COPD', url: 'https://example.org/leaflets/copd' }],
-	M54: [{ title: 'Lage rugpijn', url: 'https://example.org/leaflets/lage-rugpijn' }],
+/* The leaflets listPatientGuidelines lists, per ICD-10 code. An id is "<code looked up>:<uuid>", like the
+ * real host's, so the agent can only copy it from the listing, never guess it. The URLs are placeholders —
+ * the demo ships publicly and must not pose as a real leaflet source. */
+const LEAFLETS: Record<string, { uuid: string; title: string; url: string }[]> = {
+	I10: [
+		{
+			uuid: '3b8f2a6d-5c1e-4d7a-9e2b-7f4c1a6d8e3b',
+			title: 'Hoge bloeddruk',
+			url: 'https://example.org/leaflets/hoge-bloeddruk',
+		},
+	],
+	J20: [
+		{
+			uuid: '6f1c0c1e-2b7a-4c1e-9d3f-1a2b3c4d5e6f',
+			title: 'Acute bronchitis',
+			url: 'https://example.org/leaflets/acute-bronchitis',
+		},
+		// A second, off-topic leaflet for the same code, so the agent's choice by the letter's content shows.
+		{
+			uuid: '0d4b8e21-7c3a-4f6e-b1a9-5e2f7c8d9a0b',
+			title: 'Valpreventie bij ouderen',
+			url: 'https://example.org/leaflets/valpreventie',
+		},
+	],
+	// Two codes on the ACC test patient Tom's problem list, so a real past consultation also lists one.
+	J44: [{ uuid: '9a7e3c55-1f2d-4b8a-a6c4-3d5e9f0b1c2d', title: 'COPD', url: 'https://example.org/leaflets/copd' }],
+	M54: [
+		{
+			uuid: 'c2e5a7f1-8b3d-4e6c-a9f2-4b7d1e8c5a3f',
+			title: 'Lage rugpijn',
+			url: 'https://example.org/leaflets/lage-rugpijn',
+		},
+	],
 }
 
-/* preparePostConsultationNote (contract v1.4; Corilus "Use Case 4", our UC2): the letter to the
- * open patient with the leaflets for a list of ICD-10 codes attached. `icd10Codes` is a JSON array string
- * or a comma-separated list; a code without a leaflet or that is not ICD-10 lands in `rejected`. */
-export const preparePostConsultationNote = (content: string, subject: string, icd10Codes: string): string => {
-	let codes: string[]
+const leafletsFor = (code: string) => LEAFLETS[code] ?? LEAFLETS[code.split('.')[0]] ?? []
+
+/* A host-tool list argument: a JSON array string or a comma-separated list. */
+const parseList = (raw: string): string[] => {
+	let items: string[]
 	try {
-		const parsed: unknown = JSON.parse(icd10Codes || '[]')
-		codes = Array.isArray(parsed) ? parsed.map(String) : []
+		const parsed: unknown = JSON.parse(raw || '[]')
+		items = Array.isArray(parsed) ? parsed.map(String) : []
 	} catch {
-		codes = icd10Codes.split(',')
+		items = raw.split(',')
 	}
-	const attached: { icd10Code: string; title: string }[] = []
-	const rejected: { icd10Code: string; title: string | null; reason: string }[] = []
-	const seen = new Set<string>()
-	for (const raw of codes) {
-		const code = raw.trim().toUpperCase()
-		if (!code) {
-			continue
-		}
+	return items.map((item) => item.trim()).filter(Boolean)
+}
 
+/* listPatientGuidelines (contract v1.5): read-only, the leaflets per ICD-10 code, each with the id
+ * preparePostConsultationNote takes. A code without a leaflet or that is not ICD-10 lands in `rejected`. */
+export const listPatientGuidelines = (icd10Codes: string): string => {
+	const guidelines: { icd10Code: string; guidelines: { id: string; title: string; url: string }[] }[] = []
+	const rejected: { id: null; icd10Code: string; title: null; reason: string }[] = []
+	for (const raw of parseList(icd10Codes)) {
+		const code = raw.toUpperCase()
 		if (!/^[A-Z][0-9]{2}(\.[0-9A-Z]{1,4})?$/.test(code)) {
-			rejected.push({ icd10Code: code, title: null, reason: 'not_icd10' })
+			rejected.push({ id: null, icd10Code: code, title: null, reason: 'not_icd10' })
 			continue
 		}
-		const leaflets = LEAFLETS[code] ?? LEAFLETS[code.split('.')[0]] ?? []
+		const leaflets = leafletsFor(code)
 		if (leaflets.length === 0) {
-			rejected.push({ icd10Code: code, title: null, reason: 'no_guideline' })
+			rejected.push({ id: null, icd10Code: code, title: null, reason: 'no_guideline' })
 			continue
 		}
-		for (const leaflet of leaflets) {
-			if (seen.has(leaflet.title)) {
-				continue
-			}
-
-			seen.add(leaflet.title)
-			attached.push({ icd10Code: code, title: leaflet.title })
-		}
+		guidelines.push({
+			icd10Code: code,
+			guidelines: leaflets.map((l) => ({ id: `${code}:${l.uuid}`, title: l.title, url: l.url })),
+		})
 	}
 
-	// Dev aid: counts only — the codes and leaflet titles are patient diagnosis data; the card shows them.
+	// Dev aid: counts only — the codes and leaflet titles are patient diagnosis data.
+	console.info('[mock listPatientGuidelines]', {
+		codes: guidelines.length + rejected.length,
+		rejected: rejected.length,
+	})
+
+	return json({ guidelines, rejected })
+}
+
+/* preparePostConsultationNote (contract v1.5; Corilus "Use Case 4", our UC2): the letter to the open
+ * patient with the chosen leaflets attached, by the ids listPatientGuidelines returned. `guidelineIds` is
+ * a JSON array string or a comma-separated list; an id that matches no leaflet lands in `rejected`. */
+export const preparePostConsultationNote = (content: string, subject: string, guidelineIds: string): string => {
+	const ids = parseList(guidelineIds)
+	const attached: { id: string; icd10Code: string; title: string }[] = []
+	const rejected: { id: string; icd10Code: string | null; title: string | null; reason: string }[] = []
+	const seen = new Set<string>()
+	for (const id of ids) {
+		const [code, uuid] = id.split(':')
+		const leaflet = uuid ? leafletsFor(code.toUpperCase()).find((l) => l.uuid === uuid) : undefined
+		if (!leaflet) {
+			rejected.push({ id, icd10Code: uuid ? code : null, title: null, reason: 'unknown_id' })
+			continue
+		}
+		// A leaflet that several ids match is attached once.
+		if (seen.has(leaflet.uuid)) {
+			continue
+		}
+
+		seen.add(leaflet.uuid)
+		attached.push({ id, icd10Code: code, title: leaflet.title })
+	}
+
+	// Dev aid: counts only — the leaflet titles are patient diagnosis data; the card shows them.
 	console.info('[mock preparePostConsultationNote]', {
-		codes: codes.length,
+		ids: ids.length,
 		attached: attached.length,
 		rejected: rejected.length,
 	})
