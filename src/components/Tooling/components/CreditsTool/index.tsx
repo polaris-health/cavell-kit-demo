@@ -4,6 +4,7 @@ import { useCavellCompanion } from '@cavell/kit'
 
 import {
 	type CreditMockState,
+	type ScheduledChangeMock,
 	getCreditMock,
 	setCreditMock,
 	subscribeCreditMock,
@@ -90,6 +91,7 @@ const CreditsTool = (props: Props) => {
 			<Row label="allotment">{credits.balance?.monthly_allotment ?? 'unlimited'}</Row>
 			<Row label="tier">{credits.balance?.tier ?? '—'}</Row>
 			<Row label="resets on">{credits.balance?.cycle_resets_on ?? '—'}</Row>
+			<Row label="scheduled change">{credits.balance?.scheduled_change?.effective_on ?? '—'}</Row>
 			<Row label="use cases">{credits.balance?.use_cases.length ?? 0}</Row>
 			<Row label="plans">{credits.plans.length}</Row>
 			<Row label="upgrade clicks">{upgradeLog.length}</Row>
@@ -131,6 +133,21 @@ const CreditsTool = (props: Props) => {
 						disabled={!mock.enabled}
 						onChange={(e) => applyMock({ tier: e.target.value })}
 					/>
+				</label>
+				{/* A change Corilus support booked for the next cycle (work item 354378). */}
+				<label>
+					scheduled change
+					<select
+						value={mock.scheduledChange}
+						disabled={!mock.enabled}
+						onChange={(e) => applyMock({ scheduledChange: e.target.value as ScheduledChangeMock })}
+					>
+						<option value="none">none</option>
+						<option value="to-metered">to metered (downgrade)</option>
+						<option value="to-total">to 200 credits / month (named target)</option>
+						<option value="to-unlimited">to unlimited (upgrade)</option>
+						<option value="unknown">direction unknown</option>
+					</select>
 				</label>
 				{/* Unticking this is the stack with no credit licensing at all: `configured: false`,
 				    and the whole surface renders nothing — the intended degradation. */}
