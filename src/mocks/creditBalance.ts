@@ -20,7 +20,11 @@ export interface CreditMockState {
 	tier: string
 	/** False is `configured: false` — the stack has no credit licensing and the surface renders nothing. */
 	licensed: boolean
+	/** A plan change support booked for the next cycle: where it goes, or `none`. */
+	scheduledChange: ScheduledChangeMock
 }
+
+export type ScheduledChangeMock = 'none' | 'to-metered' | 'to-total' | 'to-unlimited' | 'unknown'
 
 /** Enabling the mock should visibly do something, so the seed sits in the warning band (8/50). */
 const DEFAULT_STATE: CreditMockState = {
@@ -29,6 +33,7 @@ const DEFAULT_STATE: CreditMockState = {
 	monthlyAllotment: 50,
 	tier: 'TIER_1',
 	licensed: true,
+	scheduledChange: 'none',
 }
 
 /** The breakdown table needs rows. `model` is the fixed `ConsumptionModel` slug the kit keys its
@@ -56,6 +61,7 @@ export const buildBalanceResponse = (state: CreditMockState, now: Date = new Dat
 	const consumed = allotment === null ? UNLIMITED_CONSUMED : Math.max(0, allotment - state.creditsRemaining)
 	// The first of next month, UTC: the reset date carries no time zone, like the backend's.
 	const resets = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+	const resetsOn = resets.toISOString().slice(0, 10)
 
 	return {
 		configured: true,
@@ -63,12 +69,23 @@ export const buildBalanceResponse = (state: CreditMockState, now: Date = new Dat
 		credits_remaining: state.creditsRemaining,
 		monthly_allotment: allotment,
 		unlimited: allotment === null,
-		cycle_resets_on: resets.toISOString().slice(0, 10),
+		cycle_resets_on: resetsOn,
 		use_cases: SAMPLE_USE_CASES.map(({ share, ...row }) => {
 			const credits = Math.round(consumed * share * 100) / 100
 
 			return { ...row, credits, transactions: row.rate === null ? null : Math.round(credits / row.rate) }
 		}),
+		// Support books a change for the next billing period, so it takes effect on the reset date.
+		scheduled_change:
+			state.scheduledChange === 'none'
+				? null
+				: {
+						effective_on: resetsOn,
+						target_unlimited:
+							state.scheduledChange === 'unknown' ? null : state.scheduledChange === 'to-unlimited',
+						// The demo's 200-credit tier, named on the card.
+						target_monthly_total: state.scheduledChange === 'to-total' ? 200 : null,
+					},
 	}
 }
 
