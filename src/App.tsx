@@ -177,6 +177,12 @@ const App = () => {
 			// and the kit render each citation as a numbered link that calls it. A real host opens that
 			// place in its EHR; here the mock "opens" it in the harness panel (Frontend tools section).
 			onNavigateTo={navigateToRecord}
+			// Usage analytics: the kit sends its own events (e.g. how long the companion took to become
+			// usable) to YOUR Matomo site, straight from the browser. Leave it out to track nothing.
+			matomo={params.matomo}
+			// What only the host knows: the screen the companion is opened from, and when the host began
+			// loading it (Date.now()). This page IS the host, so its load began at navigation start.
+			usageContext={{ view: params.view, loadStartedAt: Math.round(performance.timeOrigin) }}
 		>
 			<div className="kd-app">
 				{/**

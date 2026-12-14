@@ -2,7 +2,13 @@
  * The demo's whole configuration surface: every URL search param, parsed and validated once.
  * The reader's table lives in ../../README.md.
  */
-import { type AutoScrollMode, type CavellCapabilities, type DisplayMode, genericProfileTarget } from '@cavell/kit'
+import {
+	type AutoScrollMode,
+	type CavellCapabilities,
+	type DisplayMode,
+	type MatomoConfig,
+	genericProfileTarget,
+} from '@cavell/kit'
 
 import agentCapabilityDefaults from './agentCapabilityDefaults'
 import { defaultProxyAgentName, proxyRunUrl, resolveProxyOrigin } from './runProxy'
@@ -10,6 +16,12 @@ import { BACKENDS, isAutoScrollMode, isCapabilityOverrides, isContextObject, isD
 
 const DEFAULT_NONCE = 'KD-NONCE'
 const DEFAULT_AGENT_ID = 'careconnect_gp'
+/** CareConnect's ACC Matomo site — where the demo's usage events land unless `?matomo_url=` says otherwise. */
+const DEFAULT_MATOMO_URL = 'https://matomo-acc.careconnect.be/matomo.php'
+const DEFAULT_MATOMO_SITE_ID = '29'
+/** The ACC site's custom dimensions: Visit 1 = tenant, 2 = user gender, 3 = user age;
+ *  Action 4 = thread, 5 = agent, 6 = problem. */
+const DEFAULT_MATOMO_DIMENSIONS = { tenant: 1, agent: 5, threadId: 4, problem: 6, userAge: 3, userGender: 2 }
 
 interface DemoParams {
 	token: string // Empty means the token form asks for one instead of mounting the provider.
@@ -61,6 +73,11 @@ interface DemoParams {
 	 *  the letter-generation flow can be exercised outside a CareConnect session. See useCareConnectTools. */
 	mockCareConnect: boolean
 	nonce: string
+	/** `?view=` — the host screen name the usage analytics report the companion as opened from. */
+	view: string | undefined
+	/** The kit's usage analytics target: `?matomo_url=` + `?matomo_site=` + `?matomo_dimensions=` (ACC
+	 *  site 29 and its dimensions by default); `?matomo_url=none` turns tracking off. */
+	matomo: MatomoConfig | undefined
 }
 
 /** `1` is what the Playwright suites send, `true` the assistant host's spelling
@@ -147,6 +164,42 @@ const parseDisplayModes = (raw: string): boolean | DisplayMode[] => {
 const parseAgentVersion = (raw: string | null): number | undefined =>
 	raw && /^[1-9][0-9]*$/.test(raw) ? Number(raw) : undefined
 
+/** `?matomo_dimensions=tenant,agent,thread[,problem,user_age,user_gender]` — the three
+ *  required custom dimension ids, optionally followed by the three optional ones; else undefined. */
+const parseMatomoDimensions = (raw: string): MatomoConfig['dimensions'] | undefined => {
+	const ids = raw.split(',').map((value) => value.trim())
+	if (![3, 6].includes(ids.length) || !ids.every((id) => /^[1-9][0-9]*$/.test(id))) {
+		return undefined
+	}
+	const [tenant, agent, threadId, problem, userAge, userGender] = ids.map(Number)
+
+	return ids.length === 3 ? { tenant, agent, threadId } : { tenant, agent, threadId, problem, userAge, userGender }
+}
+
+/** The ACC site with its dimensions by default. Dimension ids are per site, so another site needs its
+ *  own `?matomo_dimensions=` — without valid ones tracking stays off (the kit requires all three). */
+const parseMatomo = (params: URLSearchParams): MatomoConfig | undefined => {
+	const url = params.get('matomo_url')
+	const site = params.get('matomo_site')
+	if (url === 'none') {
+		return undefined
+	}
+
+	const rawDimensions = params.get('matomo_dimensions')
+	const dimensions = rawDimensions
+		? parseMatomoDimensions(rawDimensions)
+		: url || site
+			? undefined
+			: DEFAULT_MATOMO_DIMENSIONS
+	if (!dimensions) {
+		console.warn('[kit-demo] Matomo tracking off: give ?matomo_dimensions=tenant,agent,thread for this site')
+
+		return undefined
+	}
+
+	return { baseUrl: url || DEFAULT_MATOMO_URL, siteId: site || DEFAULT_MATOMO_SITE_ID, dimensions }
+}
+
 const readDemoParams = (search: string): DemoParams => {
 	const params = new URLSearchParams(search)
 	const base = params.get('base') ?? ''
@@ -196,6 +249,8 @@ const readDemoParams = (search: string): DemoParams => {
 		mockMcp: truthyFlag(params.get('mock_mcp')),
 		mockCareConnect: truthyFlag(params.get('mock_careconnect')),
 		nonce: params.get('nonce') || DEFAULT_NONCE,
+		view: params.get('view') || undefined,
+		matomo: parseMatomo(params),
 	}
 }
 
