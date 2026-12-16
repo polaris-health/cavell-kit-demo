@@ -305,9 +305,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cavell/kit@npm:^1.2.11":
-  version: 1.2.11
-  resolution: "@cavell/kit@npm:1.2.11::__archiveUrl=https%3A%2F%2Fstaging.cavell-kit.corilus.cavell.app%2Fbuilds%2F1.2.11%2Fcavell-kit-1.2.11.tgz"
+"@cavell/kit@npm:^1.2.12":
+  version: 1.2.12
+  resolution: "@cavell/kit@npm:1.2.12::__archiveUrl=https%3A%2F%2Fstaging.cavell-kit.corilus.cavell.app%2Fbuilds%2F1.2.12%2Fcavell-kit-1.2.12.tgz"
   dependencies:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
@@ -326,7 +326,7 @@ __metadata:
     "@copilotkit/react-core": 1.66.0
     react: ^19
     react-dom: ^19
-  checksum: 10c0/0e025d78e0d371bf03b74cc977760098c0a03b2f34f31b4bf836017b4c406d853af3785acd2c3c4bae49017b75ab12bfcd38e03155ec63c55a7559a1734c0124
+  checksum: 10c0/14238ef16d6d4723b0d133565433ed323308fce3acc29cec7c6893e4bcdb09f3a62712ea10bdf3d0a6895fa944f77e3fdfd48b89469c6262d99942f617d3f7b8
   languageName: node
   linkType: hard
 
@@ -1708,14 +1708,14 @@ __metadata:
   linkType: hard
 
 "@tanstack/react-virtual@npm:^3.13.0":
-  version: 3.14.34
-  resolution: "@tanstack/react-virtual@npm:3.14.34"
+  version: 3.15.0
+  resolution: "@tanstack/react-virtual@npm:3.15.0"
   dependencies:
-    "@tanstack/virtual-core": "npm:3.20.0"
+    "@tanstack/virtual-core": "npm:3.21.0"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/14af9083b081b98486ee846bfe7220fb3dfb57881f099a40a41a84be832704add9eb4cc6f4204b3a65756186d279b454bfabff2ff3a3156169ed02300f61491c
+  checksum: 10c0/f1c28f5bd66d3dc3644cb582dde27715c762c8827e5030a18c3bbdc00de6aa71b8de9fd48fef2c3e71a7b71f842f0ab5a199249a9df747a95cb60c21d14e8160
   languageName: node
   linkType: hard
 
@@ -1726,10 +1726,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/virtual-core@npm:3.20.0":
-  version: 3.20.0
-  resolution: "@tanstack/virtual-core@npm:3.20.0"
-  checksum: 10c0/bd541f12df51edf9a664e566211a8a71bbb047a74d8959f39f27fd786398e3f422110f551a126694893a42f38fd59345a27ad5972bf5949bd213a7486d906226
+"@tanstack/virtual-core@npm:3.21.0":
+  version: 3.21.0
+  resolution: "@tanstack/virtual-core@npm:3.21.0"
+  checksum: 10c0/d6ca96ed912824d2bc94f04aa67dd900cb422d747e47e2f0d1440a5ff232380c80509683587fdc538cba6939fd1b24c354684162d2b1044bf89196f0ddeca223
   languageName: node
   linkType: hard
 
@@ -2154,11 +2154,11 @@ __metadata:
   linkType: hard
 
 "@types/react@npm:^19":
-  version: 19.3.3
-  resolution: "@types/react@npm:19.3.3"
+  version: 19.3.4
+  resolution: "@types/react@npm:19.3.4"
   dependencies:
     csstype: "npm:^3.2.2"
-  checksum: 10c0/b435951e715578f769df747431bcdd95e07b93238008365622b76d46e3ec76235c869d3007b2ea9063c30f05c35dc3baa2d9833bf09c3faf1e548f0e028f79ec
+  checksum: 10c0/e064123fbae0fc1440a97737f1a54f344aae2d324f53822845c55fb2f11b5adfd55a93125200c70febbd14ee3018baf308c9c417e3a2c7179cfe9aad47a8173c
   languageName: node
   linkType: hard
 
@@ -2331,7 +2331,7 @@ __metadata:
   dependencies:
     "@ag-ui/client": "npm:0.0.57"
     "@ag-ui/core": "npm:0.0.57"
-    "@cavell/kit": "npm:^1.2.11"
+    "@cavell/kit": "npm:^1.2.12"
     "@copilotkit/react-core": "npm:1.66.0"
     "@types/node": "npm:^24.12.2"
     "@types/react": "npm:^19"
@@ -2977,9 +2977,9 @@ __metadata:
   linkType: hard
 
 "electron-to-chromium@npm:^1.5.486":
-  version: 1.5.506
-  resolution: "electron-to-chromium@npm:1.5.506"
-  checksum: 10c0/a23c7070184aabef49cb1e1266b07b006501d993a279ff0ccb47cccf76320472e109451604bf40aafc9b768eae08d2ca3e45fa61a5032c80f32c4688f159bbfd
+  version: 1.5.507
+  resolution: "electron-to-chromium@npm:1.5.507"
+  checksum: 10c0/68360deccbe4e579727c1c3dfb9a0c86fc032ab68dd2690c1f8bdd3c1c1f52321d583cf9c7a939a5e546d3e63c2d5680784a5ba4f86fb8af0a2639565d7b1aa2
   languageName: node
   linkType: hard
 
@@ -4866,9 +4866,9 @@ __metadata:
   linkType: hard
 
 "phoenix@npm:^1.8.4":
-  version: 1.8.18
-  resolution: "phoenix@npm:1.8.18"
-  checksum: 10c0/53093ebf1ad5febb6b3d0b2e80d537bb43c392861e5dd8031a3732ebf6d0edeeaae84454fa54c2ce113e144bcb76453266e401b791e2a8b1be93329266c4a242
+  version: 1.8.19
+  resolution: "phoenix@npm:1.8.19"
+  checksum: 10c0/358d856ed321356385538220154855e25c5e1d8c79901b61f28802dadce55b79c41f31e86497724d40ec15c772c4d0a242b625d6e9b36daebac4aaa8d4bcf2bb
   languageName: node
   linkType: hard
 
@@ -5178,11 +5178,11 @@ __metadata:
   linkType: hard
 
 "rehype-harden@npm:^1.1.6":
-  version: 1.1.10
-  resolution: "rehype-harden@npm:1.1.10"
+  version: 1.1.12
+  resolution: "rehype-harden@npm:1.1.12"
   dependencies:
     unist-util-visit: "npm:^5.2.0"
-  checksum: 10c0/ff56b5b93ca123db8eb9ff8393f0a6cdbf8f70f6049311aa6bbc84f8035ccc2545b63277ee2873d77c6461535337b38042639e96f357ab8cf58f9487a504967d
+  checksum: 10c0/8b9727963e80686f0d6cb70945e97be20dc5bdf636af4425145585718aad75d1515d2aa760e1cb9d658ec9005ab7f8598ddb8e40b85c57f343c1f54fd16b5e61
   languageName: node
   linkType: hard
 
@@ -5737,9 +5737,9 @@ __metadata:
   linkType: hard
 
 "tw-animate-css@npm:^1.3.5":
-  version: 1.4.0
-  resolution: "tw-animate-css@npm:1.4.0"
-  checksum: 10c0/6cfbc19ccc73883ec80ef1f9147f43e736cb01ee99c8172968b37eb81b720523d30e38b1a96aef92db3c586d864204db5510b51744ddacbbf0ad8e3c7fb56ec7
+  version: 1.5.0
+  resolution: "tw-animate-css@npm:1.5.0"
+  checksum: 10c0/27803c835730182d8827d232c8b139af28aa8bcdcfb03c1ac7417ae38e84512568735714979d2da7c5a0ae963d1ccb60688df1f7c81a4b6588131e824a07b98d
   languageName: node
   linkType: hard
 

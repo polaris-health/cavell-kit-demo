@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 import { ToolCallbackEvent } from '@cavell/kit'
 
+import type { ContextSwitch } from '../../hooks/useHostContext'
 import CapabilitiesTool from './components/CapabilitiesTool'
 import ConfigTool from './components/ConfigTool'
 import ConversationTool from './components/ConversationTool'
@@ -14,6 +15,7 @@ import HostContextTool from './components/HostContextTool'
 import InterruptHostTool from './components/InterruptHostTool'
 import RecordingTool from './components/RecordingTool'
 import SessionTool from './components/SessionTool'
+import SwitchPatientTool from './components/SwitchPatientTool'
 import ToolingHeader from './components/ToolingHeader'
 import { getPanelWidth, setPanelWidth, subscribe } from './panelWidth'
 
@@ -33,6 +35,7 @@ interface Props {
 	creditPlans: string
 	onCreditPlansChange: (plans: string) => void
 	onContextChange: (context: Record<string, unknown>) => void
+	contextSwitch: ContextSwitch
 }
 
 const Tooling = (props: Props) => {
@@ -50,6 +53,7 @@ const Tooling = (props: Props) => {
 		creditPlans,
 		onCreditPlansChange,
 		onContextChange,
+		contextSwitch,
 	} = props
 
 	const width = useSyncExternalStore(subscribe, getPanelWidth)
@@ -84,6 +88,7 @@ const Tooling = (props: Props) => {
 				<FrontendToolsTool />
 				<ConversationTool />
 				<HostContextTool onContextChange={onContextChange} />
+				<SwitchPatientTool contextSwitch={contextSwitch} />
 				<RecordingTool
 					recordingLog={recordingLog}
 					difficultWords={difficultWords}

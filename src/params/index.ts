@@ -62,6 +62,8 @@ interface DemoParams {
 	prompt: string | undefined
 	disablePreloading: boolean
 	autoScroll: AutoScrollMode | undefined
+	/** `?starters_until_first_message=1` keeps the suggested questions up while only a recording exists. */
+	startersUntilFirstMessage: boolean
 	/** Straight to `windowControls.displayModes`: `true` = all three rows, an array picks and
 	 *  orders a subset, `false` drops the ⋮ button. */
 	displayModes: boolean | DisplayMode[]
@@ -245,6 +247,7 @@ const readDemoParams = (search: string): DemoParams => {
 		prompt: params.get('prompt') || undefined,
 		disablePreloading: truthyFlag(params.get('disable_preloading')),
 		autoScroll: isAutoScrollMode(autoScroll) ? autoScroll : undefined,
+		startersUntilFirstMessage: truthyFlag(params.get('starters_until_first_message')),
 		displayModes: parseDisplayModes((params.get('display_modes') ?? '').toLowerCase()),
 		mockMcp: truthyFlag(params.get('mock_mcp')),
 		mockCareConnect: truthyFlag(params.get('mock_careconnect')),
