@@ -52,6 +52,7 @@ const Companion = (props: Props) => {
 				<CavellAssistant
 					displayMode={displayMode}
 					autoScroll={params.autoScroll}
+					startersUntilFirstMessage={params.startersUntilFirstMessage}
 					windowControls={{ close: true, displayModes: params.displayModes }}
 					onClose={() => onWindowControl('close')}
 					onClearProblem={onClearProblem}
