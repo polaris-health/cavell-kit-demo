@@ -82,6 +82,7 @@ const ConfigTool = () => {
 	const [caps, setCaps] = useState(params.caps)
 	const [prompt, setPrompt] = useState(params.prompt ?? '')
 	const [autoScroll, setAutoScroll] = useState<string>(params.autoScroll ?? '')
+	const [startersUntilFirstMessage, setStartersUntilFirstMessage] = useState(params.startersUntilFirstMessage)
 	const [preloading, setPreloading] = useState(!params.disablePreloading)
 	const [context, setContext] = useState(bootContextDraft)
 	const [contextError, setContextError] = useState('')
@@ -173,6 +174,7 @@ const ConfigTool = () => {
 			caps,
 			prompt,
 			auto_scroll: autoScroll,
+			starters_until_first_message: startersUntilFirstMessage ? '1' : '',
 			// All three is the default, so it drops out of the URL; none is a value of its own.
 			display_modes: displayModes.length === DISPLAY_MODES.length ? '' : displayModes.join(',') || 'none',
 			thread: '',
@@ -301,6 +303,14 @@ const ConfigTool = () => {
 						<option value="pin-to-send">pin-to-send</option>
 						<option value="none">none</option>
 					</select>
+				</label>
+				<label className="kd-config-check">
+					<input
+						type="checkbox"
+						checked={startersUntilFirstMessage}
+						onChange={(e) => setStartersUntilFirstMessage(e.target.checked)}
+					/>
+					starters until first message
 				</label>
 				<label className="kd-config-check">
 					<input type="checkbox" checked={preloading} onChange={(e) => setPreloading(e.target.checked)} />

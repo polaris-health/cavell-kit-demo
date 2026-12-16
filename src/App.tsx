@@ -36,14 +36,14 @@ import {
 import Companion from './components/Companion'
 import TokenForm from './components/TokenForm'
 import Tooling from './components/Tooling'
+import useHostContext from './hooks/useHostContext'
 import { navigateToRecord } from './mocks/navigateTo'
 import params from './params'
-import createInitialContext from './utils/createInitialContext'
 import parseCreditPlans, { DEFAULT_CREDIT_PLANS, DEFAULT_INCLUDED_CREDITS } from './utils/parseCreditPlans'
 import parseRecordingContext from './utils/parseRecordingContext'
 
 const App = () => {
-	const [context, setContext] = useState(createInitialContext())
+	const { context, setContext, providerKey, contextSwitch } = useHostContext()
 
 	const [errorLog, setErrorLog] = useState<string[]>([])
 	const [windowControlsLog, setWindowControlsLog] = useState<string[]>([])
@@ -126,6 +126,7 @@ const App = () => {
 		 * The host app can customize its behavior through props like `context`, `prompt`, `locale`, `agentId`, and callbacks for session expiration and errors.
 		 */
 		<CavellProvider
+			key={providerKey}
 			context={context}
 			prompt={params.prompt}
 			locale={params.locale}
@@ -222,6 +223,7 @@ const App = () => {
 					creditPlans={creditPlans}
 					onCreditPlansChange={setCreditPlans}
 					onContextChange={setContext}
+					contextSwitch={contextSwitch}
 				/>
 			</div>
 		</CavellProvider>
