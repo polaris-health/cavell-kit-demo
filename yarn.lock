@@ -305,9 +305,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cavell/kit@npm:^1.2.13":
-  version: 1.2.13
-  resolution: "@cavell/kit@npm:1.2.13::__archiveUrl=https%3A%2F%2Fcavell-kit.corilus.cavell.app%2Fbuilds%2F1.2.13%2Fcavell-kit-1.2.13.tgz"
+"@cavell/kit@npm:^1.2.14":
+  version: 1.2.14
+  resolution: "@cavell/kit@npm:1.2.14::__archiveUrl=https%3A%2F%2Fcavell-kit.corilus.cavell.app%2Fbuilds%2F1.2.14%2Fcavell-kit-1.2.14.tgz"
   dependencies:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
@@ -326,7 +326,7 @@ __metadata:
     "@copilotkit/react-core": 1.66.0
     react: ^19
     react-dom: ^19
-  checksum: 10c0/11a60e5aa8489d5c2ed3a820c3fb5f2e54a549b2bfeca2a982147beb4aad0725676e59eadedba2d1a9e6ce043be70a0f9f2caf96632ebbb7d7e94d7ddbe87144
+  checksum: 10c0/ed3af510e57d757dc785fa61089fb85c63516455295f90defe4a4b01c2b007113c6ce55f6e07f519cfadfce5f28cc456b9489945afd57723c35e4df15d93a5c9
   languageName: node
   linkType: hard
 
@@ -2325,7 +2325,7 @@ __metadata:
   dependencies:
     "@ag-ui/client": "npm:0.0.57"
     "@ag-ui/core": "npm:0.0.57"
-    "@cavell/kit": "npm:^1.2.13"
+    "@cavell/kit": "npm:^1.2.14"
     "@copilotkit/react-core": "npm:1.66.0"
     "@types/node": "npm:^24.12.2"
     "@types/react": "npm:^19"
@@ -2335,7 +2335,7 @@ __metadata:
     react: "npm:^19"
     react-dom: "npm:^19"
     typescript: "npm:^5.6.3"
-    vite: "npm:^7.3.7"
+    vite: "npm:^7.3.8"
     zod: "npm:^4.3.5"
   languageName: unknown
   linkType: soft
@@ -6100,7 +6100,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^7.3.7":
+"vite@npm:^7.3.8":
   version: 7.3.8
   resolution: "vite@npm:7.3.8"
   dependencies:
