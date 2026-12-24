@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { SessionSummary, sessionThreadId, useCavellCompanion } from '@cavell/kit'
+import { SessionSummary, getThreadId, useCavellCompanion } from '@cavell/kit'
 
 import Section from '../shared/Section'
 
@@ -39,10 +39,10 @@ const HistoryTool = () => {
 						<button
 							key={session.session_id}
 							className="kd-session-row"
-							onClick={() => openConversation(sessionThreadId(session))}
+							onClick={() => openConversation(getThreadId(session))}
 						>
 							<span className="kd-session-preview">{session.preview ?? '(no preview)'}</span>
-							<code className="kd-session-id">{sessionThreadId(session)}</code>
+							<code className="kd-session-id">{getThreadId(session)}</code>
 						</button>
 					))}
 				</div>
