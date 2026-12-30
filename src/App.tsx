@@ -1,6 +1,6 @@
 /**
  * Kit demo host — the reference embedding of @cavell/kit for the browser E2E
- * (local_tests/integration_tests/corilus_app/cavell_kit_e2e_test.py +
+ * (services/corilus_api/companion/tests/stack/cavell_kit_e2e_test.py +
  * cavell_kit_generic_agent_test.py) and for manual exploration
  * (`yarn workspace cavell-kit-demo dev`).
  *
