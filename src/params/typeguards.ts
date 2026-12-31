@@ -1,7 +1,7 @@
 /** Type guards for the enum-ish URL params, colocated with the allowlists they narrow against. */
 import { type AutoScrollMode, type CavellCapabilities, DISPLAY_MODES, type DisplayMode } from '@cavell/kit'
 
-/** Selectable backends — the API origins, per `cavell-ai-assistant/ENVIRONMENTS.md`
+/** Selectable backends — the API origins, per `apps/companion/ENVIRONMENTS.md`
  *  (VITE_CAVELL_API_URL), NOT the companion.* frontend hosts. `local` is '' = same-origin: the dev
  *  server's /api proxy and the E2E reverse proxy both live there, so it stays the default. The
  *  deployed origins are called cross-origin, which the API allows (`Allow-Origin: *`). */

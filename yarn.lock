@@ -305,9 +305,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cavell/kit@npm:^1.2.15":
-  version: 1.2.15
-  resolution: "@cavell/kit@npm:1.2.15::__archiveUrl=https%3A%2F%2Fstaging.cavell-kit.corilus.cavell.app%2Fbuilds%2F1.2.15%2Fcavell-kit-1.2.15.tgz"
+"@cavell/kit@npm:^1.2.16":
+  version: 1.2.16
+  resolution: "@cavell/kit@npm:1.2.16::__archiveUrl=https%3A%2F%2Fstaging.cavell-kit.corilus.cavell.app%2Fbuilds%2F1.2.16%2Fcavell-kit-1.2.16.tgz"
   dependencies:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
@@ -326,7 +326,7 @@ __metadata:
     "@copilotkit/react-core": 1.66.0
     react: ^19
     react-dom: ^19
-  checksum: 10c0/d965b9bb11164857692a19b86033bdfb0e37d03285f6332897cd6b55f247dacd2c2627275307ffe508b645943dbcac48caaa6b04d3fd71ee7c052b24a04bfae2
+  checksum: 10c0/72cd5218d0d2799a197cb8bbc745345bdbb878e0c27e440ae68d1700c6f4af74d3b006b03848c881139bb2650d650b19d9e45174154967b9622e4ea7008b33cf
   languageName: node
   linkType: hard
 
@@ -1717,14 +1717,14 @@ __metadata:
   linkType: hard
 
 "@tanstack/react-virtual@npm:^3.13.0":
-  version: 3.15.5
-  resolution: "@tanstack/react-virtual@npm:3.15.5"
+  version: 3.15.6
+  resolution: "@tanstack/react-virtual@npm:3.15.6"
   dependencies:
-    "@tanstack/virtual-core": "npm:3.22.3"
+    "@tanstack/virtual-core": "npm:3.22.4"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/4f49edccb3554469e19c59a852f8149cafd2427d740d1e7acd405824489bf6ae1867f5f94bd8d7c94dbc695095cd6c5e49521e1884be4a9cc71baceb9bdb58e9
+  checksum: 10c0/2e8f74fcea33d68db7a445db17b8bda085e8a107a038aa9b3b86cd0e01daed341805070d0327843354a8ff142c53b3266606c6a041707286cb07e8863c20bd78
   languageName: node
   linkType: hard
 
@@ -1735,10 +1735,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/virtual-core@npm:3.22.3":
-  version: 3.22.3
-  resolution: "@tanstack/virtual-core@npm:3.22.3"
-  checksum: 10c0/8e2e430d9080157c66cfe056ac9acd1efeaa5439596bba27179f051137e25a0bdd94c3e95a67912e9f3af4c7e572463945a674d417c1fb7b24e31e4036069160
+"@tanstack/virtual-core@npm:3.22.4":
+  version: 3.22.4
+  resolution: "@tanstack/virtual-core@npm:3.22.4"
+  checksum: 10c0/690f09fdab24e792fcc667daf55f1c08e90e6e37ab3b12b46e9fcfc98b6c69e4569ee4a9201d75aeb77c306e0641cbc4a31e5c3130037c15148c181c40372e24
   languageName: node
   linkType: hard
 
@@ -2333,7 +2333,7 @@ __metadata:
   dependencies:
     "@ag-ui/client": "npm:0.0.57"
     "@ag-ui/core": "npm:0.0.57"
-    "@cavell/kit": "npm:^1.2.15"
+    "@cavell/kit": "npm:^1.2.16"
     "@copilotkit/react-core": "npm:1.66.0"
     "@types/node": "npm:^24.12.2"
     "@types/react": "npm:^19"
@@ -2979,9 +2979,9 @@ __metadata:
   linkType: hard
 
 "electron-to-chromium@npm:^1.5.513":
-  version: 1.5.515
-  resolution: "electron-to-chromium@npm:1.5.515"
-  checksum: 10c0/545ffb14cb1e6f2f4f595ca0f8d949a12f18b71a74d68e2650636a7ccca0f8ff0648c63305cebbd541a07a4c302679b026f5b67effc28e9916e3064a0f65f45f
+  version: 1.5.516
+  resolution: "electron-to-chromium@npm:1.5.516"
+  checksum: 10c0/69c74b0d892655dfdcaffe7ff8832a4144792039e9625307bc2253fce2def78d77b1ebadf646ad34d76d49ee3c1576d09337924e34a678ba5960a93ba000a42a
   languageName: node
   linkType: hard
 
@@ -5792,8 +5792,8 @@ __metadata:
   linkType: hard
 
 "unified@npm:^11.0.0, unified@npm:^11.0.5":
-  version: 11.0.5
-  resolution: "unified@npm:11.0.5"
+  version: 11.0.6
+  resolution: "unified@npm:11.0.6"
   dependencies:
     "@types/unist": "npm:^3.0.0"
     bail: "npm:^2.0.0"
@@ -5802,7 +5802,7 @@ __metadata:
     is-plain-obj: "npm:^4.0.0"
     trough: "npm:^2.0.0"
     vfile: "npm:^6.0.0"
-  checksum: 10c0/53c8e685f56d11d9d458a43e0e74328a4d6386af51c8ac37a3dcabec74ce5026da21250590d4aff6733ccd7dc203116aae2b0769abc18cdf9639a54ae528dfc9
+  checksum: 10c0/56243481374356545cdca30045292a097e97701d41c7030ef47ffec5768ab820aa1a9f77ec5e87a3cb186f899157631086d2f4a8f83f7474444c8c8c2544f4c9
   languageName: node
   linkType: hard
 
@@ -5823,11 +5823,11 @@ __metadata:
   linkType: hard
 
 "unist-util-is@npm:^6.0.0":
-  version: 6.0.1
-  resolution: "unist-util-is@npm:6.0.1"
+  version: 6.0.2
+  resolution: "unist-util-is@npm:6.0.2"
   dependencies:
     "@types/unist": "npm:^3.0.0"
-  checksum: 10c0/5a487d390193811d37a68264e204dbc7c15c40b8fc29b5515a535d921d071134f571d7b5cbd59bcd58d5ce1c0ab08f20fc4a1f0df2287a249c979267fc32ce06
+  checksum: 10c0/8f2d50e13798cc9a98b1235348cb1f22b0a2ba324503fd195c2ac5524016a97e68fca23d825f82f09909f9dc879bb1838029248c7b57191b96c8313f3b3a6006
   languageName: node
   linkType: hard
 
@@ -6035,12 +6035,12 @@ __metadata:
   linkType: hard
 
 "vfile-location@npm:^5.0.0":
-  version: 5.0.4
-  resolution: "vfile-location@npm:5.0.4"
+  version: 5.0.5
+  resolution: "vfile-location@npm:5.0.5"
   dependencies:
     "@types/unist": "npm:^3.0.0"
     vfile: "npm:^6.0.0"
-  checksum: 10c0/45937195f2c801d91a5bcb00197611befd7313e941f9b41ec3b3c19ed041abaeda772a42a0e7706bd82843dd2f60ec55e2f9809dde04d5033fb1a14453860808
+  checksum: 10c0/1c08625d59f142d386f13060f4b08a1110f92d28ebac2d664ad8d487bfea0c9befc2de795458cf1f46d63fba8ac9aed69976d351d95f145f49a80eaf4853ece5
   languageName: node
   linkType: hard
 
@@ -6077,12 +6077,12 @@ __metadata:
   linkType: hard
 
 "vfile@npm:^6.0.0":
-  version: 6.0.3
-  resolution: "vfile@npm:6.0.3"
+  version: 6.0.4
+  resolution: "vfile@npm:6.0.4"
   dependencies:
     "@types/unist": "npm:^3.0.0"
     vfile-message: "npm:^4.0.0"
-  checksum: 10c0/e5d9eb4810623f23758cfc2205323e33552fb5972e5c2e6587babe08fe4d24859866277404fb9e2a20afb71013860d96ec806cb257536ae463c87d70022ab9ef
+  checksum: 10c0/c48439f305c7b2e8149977c4266f585db73cc581f02d9b054a663f3e785bc55720d015c8d35f55fa90c205d572cf0386c76301518e7b31ba7f25a5e612f8f943
   languageName: node
   linkType: hard
 

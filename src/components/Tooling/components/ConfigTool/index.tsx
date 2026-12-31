@@ -73,7 +73,7 @@ const ConfigTool = () => {
 	const [agentVersion, setAgentVersion] = useState(params.agentVersion ? String(params.agentVersion) : '')
 	const [locale, setLocale] = useState(params.locale ?? '')
 	const [runUrl, setRunUrl] = useState(params.explicitRunUrl ?? '')
-	// Direct vs via-proxy traffic (cavell-docs/proxy.md): the run through the CareConnect AI smart
+	// Direct vs via-proxy traffic (apps/kit-docs/proxy.md): the run through the CareConnect AI smart
 	// proxy, every side channel straight to the backend. An explicit run_url is the more specific
 	// ask, so a page that booted with one shows the toggle off even if ?proxy= was also present.
 	const [viaProxy, setViaProxy] = useState(Boolean(params.proxy) && !params.explicitRunUrl)
@@ -224,7 +224,7 @@ const ConfigTool = () => {
 					<input value={locale} placeholder="backend-resolved" onChange={(e) => setLocale(e.target.value)} />
 				</label>
 				{/* Direct kit → backend traffic, or the run via the CareConnect AI smart proxy with the
-				    side channels (history, feedback, transcription) still direct — cavell-docs/proxy.md. */}
+				    side channels (history, feedback, transcription) still direct — apps/kit-docs/proxy.md. */}
 				<label className="kd-config-check">
 					<input type="checkbox" checked={viaProxy} onChange={(e) => setViaProxy(e.target.checked)} />
 					run via CareConnect proxy
