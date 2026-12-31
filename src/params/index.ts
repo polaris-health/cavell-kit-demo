@@ -36,7 +36,7 @@ interface DemoParams {
 	runUrl: string | undefined
 	explicitRunUrl: string | undefined // Raw `?run_url=` for the config-form input.
 	/** Raw `?proxy=`: a RunProxyKey (`qa`/`acc`) or a literal proxy origin; '' = direct to the
-	 *  backend. Toggles the kit-via-proxy traffic pattern of cavell-docs/proxy.md: the run through
+	 *  backend. Toggles the kit-via-proxy traffic pattern of apps/kit-docs/proxy.md: the run through
 	 *  the CareConnect AI smart proxy, everything else straight to `baseUrl`. */
 	proxy: string
 	proxyOrigin: string | undefined
@@ -83,7 +83,7 @@ interface DemoParams {
 }
 
 /** `1` is what the Playwright suites send, `true` the assistant host's spelling
- *  (cavell-ai-assistant/src/core/utils/truthyFlag.ts) — accept both. */
+ *  (apps/companion/src/core/utils/truthyFlag.ts) — accept both. */
 const truthyFlag = (value: string | null): boolean => {
 	return value === '1' || value?.toLowerCase() === 'true'
 }
@@ -229,7 +229,7 @@ const readDemoParams = (search: string): DemoParams => {
 		proxyOrigin,
 		proxyAgent,
 		caps,
-		// The agent's recommended baseline (cavell-docs/agents.md), with any explicit ?caps=
+		// The agent's recommended baseline (apps/kit-docs/agents.md), with any explicit ?caps=
 		// override layered on top — the kit's own profile defaults fill the rest.
 		capabilities: {
 			...agentCapabilityDefaults(agent, genericProfileTarget(runUrl, baseUrl)),
