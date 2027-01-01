@@ -1,6 +1,6 @@
 import type { CavellCapabilities } from '@cavell/kit'
 
-/** Per-agent capability recommendations, mirroring the config table in `cavell-docs/agents.md` —
+/** Per-agent capability recommendations, mirroring the config table in `apps/kit-docs/agents.md` —
  *  the demo's baseline before any `?caps=`/checkbox override. An agent id absent here has no
  *  per-agent recommendation and falls through to the kit's own Cavell-profile defaults. Keep in
  *  sync with that table by hand; there is no shared source. */
